@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ app_name }}{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+    {% block styles %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    {% if session.user is defined %}
+    <div class="app-wrapper">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-wallet"></i>
+                    <span>FluxoCaixa</span>
+                </div>
+                <button class="sidebar-toggle d-lg-none" onclick="toggleSidebar()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="/" class="nav-link {% if current_route == 'dashboard' %}active{% endif %}">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    
+                    <li class="nav-section">Cadastros</li>
+                    
+                    {% if session.user.perfil_id == 1 %}
+                    <li class="nav-item">
+                        <a href="/usuarios" class="nav-link {% if current_route starts with 'usuarios' %}active{% endif %}">
+                            <i class="fas fa-users"></i>
+                            <span>Usuários</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    <li class="nav-item">
+                        <a href="/categorias" class="nav-link {% if current_route starts with 'categorias' %}active{% endif %}">
+                            <i class="fas fa-tags"></i>
+                            <span>Categorias</span>
+                        </a>
+                    </li>
+                    
+                    <li class="nav-item">
+                        <a href="/formas-pagamento" class="nav-link {% if current_route starts with 'formas-pagamento' %}active{% endif %}">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Formas de Pagamento</span>
+                        </a>
+                    </li>
+                    
+                    <li class="nav-section">Lançamentos</li>
+                    
+                    <li class="nav-item">
+                        <a href="/receitas" class="nav-link {% if current_route starts with 'receitas' %}active{% endif %}">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>Receitas</span>
+                        </a>
+                    </li>
+                    
+                    <li class="nav-item">
+                        <a href="/despesas" class="nav-link {% if current_route starts with 'despesas' %}active{% endif %}">
+                            <i class="fas fa-arrow-down"></i>
+                            <span>Despesas</span>
+                        </a>
+                    </li>
+                    
+                    <li class="nav-section">Análises</li>
+                    
+                    <li class="nav-item">
+                        <a href="/relatorios" class="nav-link {% if current_route starts with 'relatorios' %}active{% endif %}">
+                            <i class="fas fa-file-alt"></i>
+                            <span>Relatórios</span>
+                        </a>
+                    </li>
+                    
+                    {% if session.user.perfil_id == 1 %}
+                    <li class="nav-section">Sistema</li>
+                    
+                    <li class="nav-item">
+                        <a href="/configuracoes" class="nav-link {% if current_route starts with 'configuracoes' %}active{% endif %}">
+                            <i class="fas fa-cog"></i>
+                            <span>Configurações</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <span class="user-name">{{ session.user.nome }}</span>
+                        <span class="user-role">{{ session.user.perfil_nome }}</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <header class="top-header">
+                <button class="menu-toggle d-lg-none" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <div class="header-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Buscar..." id="globalSearch">
+                </div>
+                
+                <div class="header-actions">
+                    <div class="dropdown">
+                        <button class="btn-icon" data-bs-toggle="dropdown">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge" id="notificationBadge"></span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end notification-dropdown">
+                            <div class="dropdown-header">Notificações</div>
+                            <div id="notificationList">
+                                <div class="dropdown-item text-muted">Carregando...</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dropdown">
+                        <button class="user-menu" data-bs-toggle="dropdown">
+                            <div class="user-avatar-sm">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <span class="d-none d-md-inline">{{ session.user.nome }}</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <a class="dropdown-item" href="/perfil">
+                                <i class="fas fa-user-circle"></i> Meu Perfil
+                            </a>
+                            <a class="dropdown-item" href="/alterar-senha">
+                                <i class="fas fa-key"></i> Alterar Senha
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item text-danger" href="/logout">
+                                <i class="fas fa-sign-out-alt"></i> Sair
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <div class="content-wrapper">
+                {% if flash.hasMessages('success') %}
+                    {% for msg in flash.getMessages('success') %}
+                    <div class="alert alert-success alert-dismissible fade show animate-fade-in" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>{{ msg }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                
+                {% if flash.hasMessages('error') %}
+                    {% for msg in flash.getMessages('error') %}
+                    <div class="alert alert-danger alert-dismissible fade show animate-fade-in" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>{{ msg }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                
+                {% if flash.hasMessages('warning') %}
+                    {% for msg in flash.getMessages('warning') %}
+                    <div class="alert alert-warning alert-dismissible fade show animate-fade-in" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>{{ msg }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    {% else %}
+        {% block auth_content %}{% endblock %}
+    {% endif %}
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="/js/app.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
+

@@ -1,0 +1,148 @@
+{% extends 'layout/base.twig' %}
+
+{% block title %}Despesas por Categoria - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <h1><i class="fas fa-chart-pie me-3"></i>Despesas por Categoria</h1>
+        <p class="text-muted">Distribuição das despesas por categoria</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="/relatorios" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4 animate-fade-in">
+    <div class="card-header">
+        <h6 class="card-title mb-0"><i class="fas fa-filter me-2"></i>Período</h6>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="/relatorios/despesas-categoria" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Data Início</label>
+                <input type="date" class="form-control" name="data_inicio" value="{{ filtros.data_inicio }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Data Fim</label>
+                <input type="date" class="form-control" name="data_fim" value="{{ filtros.data_fim }}">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-sync-alt me-2"></i>Atualizar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-5 mb-4">
+        <div class="card animate-fade-in" style="animation-delay: 0.1s">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Gráfico</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="despesasCategoriaChart" height="300"></canvas>
+                <div class="text-center mt-3">
+                    <h4 class="text-danger mb-0">R$ {{ total|number_format(2, ',', '.') }}</h4>
+                    <small class="text-muted">Total de Despesas</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-7 mb-4">
+        <div class="card animate-fade-in" style="animation-delay: 0.2s">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Detalhamento</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Categoria</th>
+                                <th class="text-center">Qtd.</th>
+                                <th class="text-end">Total</th>
+                                <th class="text-end">%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in dados %}
+                            {% if item.total > 0 %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <span class="color-badge me-2" style="background-color: {{ item.cor }}"></span>
+                                        <i class="fas {{ item.icone }} me-2 text-muted"></i>
+                                        {{ item.nome }}
+                                    </div>
+                                </td>
+                                <td class="text-center">{{ item.quantidade }}</td>
+                                <td class="text-end text-danger fw-medium">R$ {{ item.total|number_format(2, ',', '.') }}</td>
+                                <td class="text-end">
+                                    <span class="badge bg-secondary">{{ item.percentual }}%</span>
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    Nenhuma despesa no período
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const dados = {{ dados|json_encode|raw }}.filter(d => d.total > 0);
+
+if (dados.length > 0) {
+    const ctx = document.getElementById('despesasCategoriaChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: dados.map(d => d.nome),
+            datasets: [{
+                data: dados.map(d => d.total),
+                backgroundColor: dados.map(d => d.cor),
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding: 15, usePointStyle: true }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const value = context.raw;
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percent = ((value / total) * 100).toFixed(1);
+                            return `R$ ${value.toLocaleString('pt-BR', {minimumFractionDigits: 2})} (${percent}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}
+

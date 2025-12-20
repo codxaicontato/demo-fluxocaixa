@@ -1,0 +1,416 @@
+{% extends 'layout/base.twig' %}
+
+{% block title %}Dashboard - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <h1><i class="fas fa-chart-line me-3"></i>Dashboard</h1>
+        <p class="text-muted">Visão geral do seu fluxo de caixa</p>
+    </div>
+    <div class="page-header-actions">
+        <span class="badge bg-primary">
+            <i class="fas fa-calendar me-1"></i>
+            {{ "now"|date("F Y") }}
+        </span>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6 col-lg-3 mb-3">
+        <div class="stat-card stat-card-success animate-fade-in">
+            <div class="stat-card-body">
+                <div class="stat-icon">
+                    <i class="fas fa-arrow-up"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Receitas do Mês</span>
+                    <span class="stat-value">R$ {{ total_receitas|number_format(2, ',', '.') }}</span>
+                </div>
+            </div>
+            <div class="stat-card-footer">
+                <a href="/receitas">Ver detalhes <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-3 mb-3">
+        <div class="stat-card stat-card-danger animate-fade-in" style="animation-delay: 0.1s">
+            <div class="stat-card-body">
+                <div class="stat-icon">
+                    <i class="fas fa-arrow-down"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Despesas do Mês</span>
+                    <span class="stat-value">R$ {{ total_despesas|number_format(2, ',', '.') }}</span>
+                </div>
+            </div>
+            <div class="stat-card-footer">
+                <a href="/despesas">Ver detalhes <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-3 mb-3">
+        <div class="stat-card {% if saldo_mes >= 0 %}stat-card-primary{% else %}stat-card-warning{% endif %} animate-fade-in" style="animation-delay: 0.2s">
+            <div class="stat-card-body">
+                <div class="stat-icon">
+                    <i class="fas fa-balance-scale"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Saldo do Mês</span>
+                    <span class="stat-value">R$ {{ saldo_mes|number_format(2, ',', '.') }}</span>
+                </div>
+            </div>
+            <div class="stat-card-footer">
+                <a href="/relatorios/fluxo-caixa">Ver relatório <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-3 mb-3">
+        <div class="stat-card stat-card-warning animate-fade-in" style="animation-delay: 0.3s">
+            <div class="stat-card-body">
+                <div class="stat-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Despesas Pendentes</span>
+                    <span class="stat-value">{{ despesas_pendentes|length }}</span>
+                </div>
+            </div>
+            <div class="stat-card-footer">
+                <a href="/despesas?status=pendente">Ver pendentes <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-lg-8 mb-4">
+        <div class="card animate-fade-in" style="animation-delay: 0.4s">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-area me-2"></i>Evolução Mensal
+                </h5>
+                <div class="card-actions">
+                    <button class="btn btn-sm btn-outline-primary" onclick="toggleChartType()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <canvas id="evolucaoChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card animate-fade-in" style="animation-delay: 0.5s">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>Despesas por Categoria
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="despesasCategoriaChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card animate-fade-in" style="animation-delay: 0.6s">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-clock me-2"></i>Últimos Lançamentos
+                </h5>
+                <a href="/receitas" class="btn btn-sm btn-outline-primary">Ver todos</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Descrição</th>
+                                <th>Categoria</th>
+                                <th class="text-end">Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for lancamento in ultimos_lancamentos %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <span class="badge-tipo {% if lancamento.tipo == 'receita' %}tipo-receita{% else %}tipo-despesa{% endif %} me-2">
+                                            <i class="fas fa-arrow-{% if lancamento.tipo == 'receita' %}up{% else %}down{% endif %}"></i>
+                                        </span>
+                                        <div>
+                                            <div class="fw-medium">{{ lancamento.descricao|slice(0, 30) }}{% if lancamento.descricao|length > 30 %}...{% endif %}</div>
+                                            <small class="text-muted">{{ lancamento.data|date('d/m/Y') }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge" style="background-color: {{ lancamento.categoria_cor }}">
+                                        {{ lancamento.categoria_nome }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <span class="{% if lancamento.tipo == 'receita' %}text-success{% else %}text-danger{% endif %} fw-bold">
+                                        {% if lancamento.tipo == 'receita' %}+{% else %}-{% endif %}
+                                        R$ {{ lancamento.valor|number_format(2, ',', '.') }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">
+                                    <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
+                                    Nenhum lançamento recente
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card animate-fade-in" style="animation-delay: 0.7s">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-exclamation-circle me-2 text-warning"></i>Despesas Pendentes
+                </h5>
+                <a href="/despesas?status=pendente" class="btn btn-sm btn-outline-warning">Ver todas</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Descrição</th>
+                                <th>Vencimento</th>
+                                <th class="text-end">Valor</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for despesa in despesas_pendentes %}
+                            <tr>
+                                <td>
+                                    <div class="fw-medium">{{ despesa.descricao|slice(0, 25) }}{% if despesa.descricao|length > 25 %}...{% endif %}</div>
+                                    <span class="badge" style="background-color: {{ despesa.categoria_cor }}; font-size: 0.7rem;">
+                                        {{ despesa.categoria_nome }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% set vencimento = despesa.data_vencimento|date('Y-m-d') %}
+                                    {% set hoje = "now"|date('Y-m-d') %}
+                                    <span class="{% if vencimento < hoje %}text-danger{% elseif vencimento == hoje %}text-warning{% endif %}">
+                                        {{ despesa.data_vencimento|date('d/m/Y') }}
+                                        {% if vencimento < hoje %}
+                                            <i class="fas fa-exclamation-circle ms-1" title="Vencida"></i>
+                                        {% endif %}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <span class="text-danger fw-bold">
+                                        R$ {{ despesa.valor|number_format(2, ',', '.') }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <form method="POST" action="/despesas/{{ despesa.id }}/pagar" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success" title="Marcar como pago">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    <i class="fas fa-check-circle fa-2x mb-2 d-block text-success"></i>
+                                    Nenhuma despesa pendente
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="quick-actions animate-fade-in" style="animation-delay: 0.8s">
+            <h6 class="quick-actions-title">Ações Rápidas</h6>
+            <div class="quick-actions-grid">
+                <a href="/receitas/criar" class="quick-action-item">
+                    <div class="quick-action-icon bg-success">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                    <span>Nova Receita</span>
+                </a>
+                <a href="/despesas/criar" class="quick-action-item">
+                    <div class="quick-action-icon bg-danger">
+                        <i class="fas fa-minus"></i>
+                    </div>
+                    <span>Nova Despesa</span>
+                </a>
+                <a href="/relatorios/fluxo-caixa" class="quick-action-item">
+                    <div class="quick-action-icon bg-primary">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <span>Relatório</span>
+                </a>
+                <a href="/categorias/criar" class="quick-action-item">
+                    <div class="quick-action-icon bg-info">
+                        <i class="fas fa-tag"></i>
+                    </div>
+                    <span>Nova Categoria</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const evolucaoData = {{ evolucao_mensal|json_encode|raw }};
+const despesasCategoriaData = {{ despesas_por_categoria|json_encode|raw }};
+
+let evolucaoChart;
+let chartType = 'bar';
+
+document.addEventListener('DOMContentLoaded', function() {
+    initEvolucaoChart();
+    initDespesasCategoriaChart();
+    loadNotifications();
+});
+
+function initEvolucaoChart() {
+    const ctx = document.getElementById('evolucaoChart').getContext('2d');
+    
+    evolucaoChart = new Chart(ctx, {
+        type: chartType,
+        data: {
+            labels: evolucaoData.map(d => d.label),
+            datasets: [
+                {
+                    label: 'Receitas',
+                    data: evolucaoData.map(d => d.receitas),
+                    backgroundColor: 'rgba(46, 125, 50, 0.7)',
+                    borderColor: 'rgb(46, 125, 50)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: chartType === 'line'
+                },
+                {
+                    label: 'Despesas',
+                    data: evolucaoData.map(d => d.despesas),
+                    backgroundColor: 'rgba(184, 149, 106, 0.7)',
+                    borderColor: 'rgb(184, 149, 106)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: chartType === 'line'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: value => 'R$ ' + value.toLocaleString('pt-BR')
+                    }
+                }
+            }
+        }
+    });
+}
+
+function toggleChartType() {
+    chartType = chartType === 'bar' ? 'line' : 'bar';
+    evolucaoChart.destroy();
+    initEvolucaoChart();
+}
+
+function initDespesasCategoriaChart() {
+    const ctx = document.getElementById('despesasCategoriaChart').getContext('2d');
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: despesasCategoriaData.map(d => d.nome),
+            datasets: [{
+                data: despesasCategoriaData.map(d => d.total),
+                backgroundColor: despesasCategoriaData.map(d => d.cor),
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 15,
+                        usePointStyle: true
+                    }
+                }
+            }
+        }
+    });
+}
+
+function loadNotifications() {
+    fetch('/dashboard/dados')
+        .then(r => r.json())
+        .then(data => {
+            const pendentes = data.despesas_pendentes || [];
+            const badge = document.getElementById('notificationBadge');
+            const list = document.getElementById('notificationList');
+            
+            if (pendentes.length > 0) {
+                badge.textContent = pendentes.length;
+                badge.style.display = 'block';
+                
+                list.innerHTML = pendentes.slice(0, 5).map(d => `
+                    <a class="dropdown-item" href="/despesas/${d.id}/editar">
+                        <div class="d-flex align-items-center">
+                            <span class="notification-icon bg-warning text-white">
+                                <i class="fas fa-exclamation"></i>
+                            </span>
+                            <div class="ms-2">
+                                <div class="notification-title">${d.descricao.substring(0, 30)}</div>
+                                <small class="text-muted">Vence em ${d.data_vencimento}</small>
+                            </div>
+                        </div>
+                    </a>
+                `).join('');
+            } else {
+                badge.style.display = 'none';
+                list.innerHTML = '<div class="dropdown-item text-muted text-center">Sem notificações</div>';
+            }
+        })
+        .catch(() => {});
+}
+</script>
+{% endblock %}
+

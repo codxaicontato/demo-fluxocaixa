@@ -1,0 +1,139 @@
+{% extends 'layout/base.twig' %}
+
+{% block title %}Receitas - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <h1><i class="fas fa-arrow-up me-3 text-success"></i>Receitas</h1>
+        <p class="text-muted">Gerencie as entradas financeiras</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="/receitas/criar" class="btn btn-success">
+            <i class="fas fa-plus me-2"></i>Nova Receita
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4 animate-fade-in">
+    <div class="card-header">
+        <h6 class="card-title mb-0"><i class="fas fa-filter me-2"></i>Filtros</h6>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="/receitas" class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label">Data Início</label>
+                <input type="date" class="form-control" name="data_inicio" value="{{ filtros.data_inicio }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Data Fim</label>
+                <input type="date" class="form-control" name="data_fim" value="{{ filtros.data_fim }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Categoria</label>
+                <select class="form-select" name="categoria_id">
+                    <option value="">Todas</option>
+                    {% for categoria in categorias %}
+                    <option value="{{ categoria.id }}" {% if filtros.categoria_id == categoria.id %}selected{% endif %}>
+                        {{ categoria.nome }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Forma de Pagamento</label>
+                <select class="form-select" name="forma_pagamento_id">
+                    <option value="">Todas</option>
+                    {% for forma in formas_pagamento %}
+                    <option value="{{ forma.id }}" {% if filtros.forma_pagamento_id == forma.id %}selected{% endif %}>
+                        {{ forma.nome }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Buscar</label>
+                <input type="text" class="form-control" name="busca" placeholder="Descrição..." value="{{ filtros.busca }}">
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card animate-fade-in" style="animation-delay: 0.1s">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>
+            <strong>{{ receitas|length }}</strong> receita(s) encontrada(s)
+        </span>
+        <span class="badge bg-success fs-6">
+            Total: R$ {{ total|number_format(2, ',', '.') }}
+        </span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Descrição</th>
+                        <th>Categoria</th>
+                        <th>Forma de Pagamento</th>
+                        <th class="text-end">Valor</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for receita in receitas %}
+                    <tr>
+                        <td>
+                            <span class="text-nowrap">{{ receita.data|date('d/m/Y') }}</span>
+                        </td>
+                        <td>
+                            <div class="fw-medium">{{ receita.descricao }}</div>
+                            {% if receita.observacao %}
+                            <small class="text-muted">{{ receita.observacao|slice(0, 50) }}{% if receita.observacao|length > 50 %}...{% endif %}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge" style="background-color: {{ receita.categoria_cor }}">
+                                {{ receita.categoria_nome }}
+                            </span>
+                        </td>
+                        <td>{{ receita.forma_pagamento_nome }}</td>
+                        <td class="text-end">
+                            <span class="text-success fw-bold">
+                                R$ {{ receita.valor|number_format(2, ',', '.') }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group">
+                                <a href="/receitas/{{ receita.id }}/editar" class="btn btn-sm btn-outline-primary" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="POST" action="/receitas/{{ receita.id }}/excluir" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir esta receita?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
+                            Nenhuma receita encontrada no período
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

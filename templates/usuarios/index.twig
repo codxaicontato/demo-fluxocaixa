@@ -1,0 +1,97 @@
+{% extends 'layout/base.twig' %}
+
+{% block title %}Usuários - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <h1><i class="fas fa-users me-3"></i>Usuários</h1>
+        <p class="text-muted">Gerencie os usuários do sistema</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="/usuarios/criar" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Novo Usuário
+        </a>
+    </div>
+</div>
+
+<div class="card animate-fade-in">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Perfil</th>
+                        <th>Status</th>
+                        <th>Último Acesso</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle me-2">
+                                    {{ usuario.nome|slice(0, 1)|upper }}
+                                </div>
+                                <span class="fw-medium">{{ usuario.nome }}</span>
+                            </div>
+                        </td>
+                        <td>{{ usuario.email }}</td>
+                        <td>
+                            <span class="badge {% if usuario.perfil_id == 1 %}bg-primary{% else %}bg-secondary{% endif %}">
+                                {{ usuario.perfil_nome }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if usuario.ativo %}
+                                <span class="badge bg-success"><i class="fas fa-check me-1"></i>Ativo</span>
+                            {% else %}
+                                <span class="badge bg-danger"><i class="fas fa-times me-1"></i>Inativo</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if usuario.ultimo_acesso %}
+                                {{ usuario.ultimo_acesso|date('d/m/Y H:i') }}
+                            {% else %}
+                                <span class="text-muted">Nunca</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group">
+                                <a href="/usuarios/{{ usuario.id }}/editar" class="btn btn-sm btn-outline-primary" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                {% if usuario.id != session.user.id %}
+                                <form method="POST" action="/usuarios/{{ usuario.id }}/toggle-status" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-{% if usuario.ativo %}warning{% else %}success{% endif %}" title="{% if usuario.ativo %}Desativar{% else %}Ativar{% endif %}">
+                                        <i class="fas fa-{% if usuario.ativo %}ban{% else %}check{% endif %}"></i>
+                                    </button>
+                                </form>
+                                <form method="POST" action="/usuarios/{{ usuario.id }}/excluir" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir este usuário?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="fas fa-users fa-2x mb-2 d-block"></i>
+                            Nenhum usuário cadastrado
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

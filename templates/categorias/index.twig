@@ -1,0 +1,101 @@
+{% extends 'layout/base.twig' %}
+
+{% block title %}Categorias - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <h1><i class="fas fa-tags me-3"></i>Categorias</h1>
+        <p class="text-muted">Gerencie as categorias de receitas e despesas</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="/categorias/criar" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Nova Categoria
+        </a>
+    </div>
+</div>
+
+<div class="card animate-fade-in">
+    <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="btn-group" role="group">
+                <a href="/categorias" class="btn btn-sm {% if not filtro_tipo %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                    Todas
+                </a>
+                <a href="/categorias?tipo=receita" class="btn btn-sm {% if filtro_tipo == 'receita' %}btn-success{% else %}btn-outline-success{% endif %}">
+                    <i class="fas fa-arrow-up me-1"></i>Receitas
+                </a>
+                <a href="/categorias?tipo=despesa" class="btn btn-sm {% if filtro_tipo == 'despesa' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                    <i class="fas fa-arrow-down me-1"></i>Despesas
+                </a>
+            </div>
+            <small class="text-muted">{{ categorias|length }} categoria(s) encontrada(s)</small>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 50px">Cor</th>
+                        <th>Nome</th>
+                        <th>Tipo</th>
+                        <th>Ícone</th>
+                        <th>Status</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for categoria in categorias %}
+                    <tr>
+                        <td>
+                            <span class="color-badge" style="background-color: {{ categoria.cor }}"></span>
+                        </td>
+                        <td>
+                            <span class="fw-medium">{{ categoria.nome }}</span>
+                        </td>
+                        <td>
+                            <span class="badge {% if categoria.tipo == 'receita' %}bg-success{% else %}bg-danger{% endif %}">
+                                <i class="fas fa-arrow-{% if categoria.tipo == 'receita' %}up{% else %}down{% endif %} me-1"></i>
+                                {{ categoria.tipo|capitalize }}
+                            </span>
+                        </td>
+                        <td>
+                            <i class="fas {{ categoria.icone }} text-muted"></i>
+                            <small class="text-muted ms-1">{{ categoria.icone }}</small>
+                        </td>
+                        <td>
+                            {% if categoria.ativa %}
+                                <span class="badge bg-success"><i class="fas fa-check me-1"></i>Ativa</span>
+                            {% else %}
+                                <span class="badge bg-secondary"><i class="fas fa-times me-1"></i>Inativa</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group">
+                                <a href="/categorias/{{ categoria.id }}/editar" class="btn btn-sm btn-outline-primary" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="POST" action="/categorias/{{ categoria.id }}/excluir" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir esta categoria?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="fas fa-tags fa-2x mb-2 d-block"></i>
+                            Nenhuma categoria cadastrada
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

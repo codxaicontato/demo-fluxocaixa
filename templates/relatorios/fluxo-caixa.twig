@@ -1,0 +1,175 @@
+{% extends 'layout/base.twig' %}
+
+{% block title %}Fluxo de Caixa - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <h1><i class="fas fa-chart-line me-3"></i>Fluxo de Caixa</h1>
+        <p class="text-muted">Evolução de receitas e despesas</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="/relatorios" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4 animate-fade-in">
+    <div class="card-header">
+        <h6 class="card-title mb-0"><i class="fas fa-filter me-2"></i>Período</h6>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="/relatorios/fluxo-caixa" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Data Início</label>
+                <input type="date" class="form-control" name="data_inicio" value="{{ filtros.data_inicio }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Data Fim</label>
+                <input type="date" class="form-control" name="data_fim" value="{{ filtros.data_fim }}">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-sync-alt me-2"></i>Atualizar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="stat-mini stat-mini-success">
+            <div class="stat-mini-icon"><i class="fas fa-arrow-up"></i></div>
+            <div class="stat-mini-content">
+                <span class="stat-mini-value">R$ {{ total_receitas|number_format(2, ',', '.') }}</span>
+                <span class="stat-mini-label">Total Receitas</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="stat-mini stat-mini-danger">
+            <div class="stat-mini-icon"><i class="fas fa-arrow-down"></i></div>
+            <div class="stat-mini-content">
+                <span class="stat-mini-value">R$ {{ total_despesas|number_format(2, ',', '.') }}</span>
+                <span class="stat-mini-label">Total Despesas</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="stat-mini {% if saldo_total >= 0 %}stat-mini-primary{% else %}stat-mini-warning{% endif %}">
+            <div class="stat-mini-icon"><i class="fas fa-balance-scale"></i></div>
+            <div class="stat-mini-content">
+                <span class="stat-mini-value">R$ {{ saldo_total|number_format(2, ',', '.') }}</span>
+                <span class="stat-mini-label">Saldo do Período</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4 animate-fade-in" style="animation-delay: 0.1s">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Evolução Mensal</h5>
+    </div>
+    <div class="card-body">
+        <canvas id="fluxoCaixaChart" height="300"></canvas>
+    </div>
+</div>
+
+<div class="card animate-fade-in" style="animation-delay: 0.2s">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Detalhamento</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Mês</th>
+                        <th class="text-end">Receitas</th>
+                        <th class="text-end">Despesas</th>
+                        <th class="text-end">Saldo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in dados %}
+                    <tr>
+                        <td><strong>{{ item.label }}</strong></td>
+                        <td class="text-end text-success">R$ {{ item.receitas|number_format(2, ',', '.') }}</td>
+                        <td class="text-end text-danger">R$ {{ item.despesas|number_format(2, ',', '.') }}</td>
+                        <td class="text-end {% if item.saldo >= 0 %}text-primary{% else %}text-warning{% endif %} fw-bold">
+                            R$ {{ item.saldo|number_format(2, ',', '.') }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="table-dark">
+                        <th>TOTAL</th>
+                        <th class="text-end">R$ {{ total_receitas|number_format(2, ',', '.') }}</th>
+                        <th class="text-end">R$ {{ total_despesas|number_format(2, ',', '.') }}</th>
+                        <th class="text-end">R$ {{ saldo_total|number_format(2, ',', '.') }}</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const dados = {{ dados|json_encode|raw }};
+
+const ctx = document.getElementById('fluxoCaixaChart').getContext('2d');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: dados.map(d => d.label),
+        datasets: [
+            {
+                label: 'Receitas',
+                data: dados.map(d => d.receitas),
+                backgroundColor: 'rgba(46, 125, 50, 0.7)',
+                borderColor: 'rgb(46, 125, 50)',
+                borderWidth: 2
+            },
+            {
+                label: 'Despesas',
+                data: dados.map(d => d.despesas),
+                backgroundColor: 'rgba(184, 149, 106, 0.7)',
+                borderColor: 'rgb(184, 149, 106)',
+                borderWidth: 2
+            },
+            {
+                label: 'Saldo',
+                data: dados.map(d => d.saldo),
+                type: 'line',
+                backgroundColor: 'rgba(201, 168, 108, 0.2)',
+                borderColor: 'rgb(128, 0, 32)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'top' }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: value => 'R$ ' + value.toLocaleString('pt-BR')
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}
+

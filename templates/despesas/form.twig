@@ -1,0 +1,145 @@
+{% extends 'layout/base.twig' %}
+
+{% block title %}{% if despesa %}Editar{% else %}Nova{% endif %} Despesa - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <h1>
+            <i class="fas fa-{% if despesa %}edit{% else %}plus{% endif %} me-3 text-danger"></i>
+            {% if despesa %}Editar Despesa{% else %}Nova Despesa{% endif %}
+        </h1>
+        <p class="text-muted">{% if despesa %}Atualize as informações da despesa{% else %}Cadastre uma nova saída{% endif %}</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="/despesas" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card animate-fade-in">
+            <div class="card-body p-4">
+                <form method="POST" action="/despesas/{% if despesa %}{{ despesa.id }}/editar{% else %}criar{% endif %}">
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label for="descricao" class="form-label">Descrição <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-file-alt"></i></span>
+                                <input type="text" class="form-control" id="descricao" name="descricao" 
+                                       value="{{ despesa.descricao|default('') }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="valor" class="form-label">Valor <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                <input type="text" class="form-control money-input" id="valor" name="valor" 
+                                       value="{{ despesa.valor|default('')|number_format(2, ',', '.') }}" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="data" class="form-label">Data <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-calendar"></i></span>
+                                <input type="date" class="form-control" id="data" name="data" 
+                                       value="{{ despesa.data|default("now"|date('Y-m-d')) }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="data_vencimento" class="form-label">Vencimento</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                <input type="date" class="form-control" id="data_vencimento" name="data_vencimento" 
+                                       value="{{ despesa.data_vencimento|default('') }}">
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="categoria_id" class="form-label">Categoria <span class="text-danger">*</span></label>
+                            <select class="form-select" id="categoria_id" name="categoria_id" required>
+                                <option value="">Selecione...</option>
+                                {% for categoria in categorias %}
+                                <option value="{{ categoria.id }}" {% if despesa and despesa.categoria_id == categoria.id %}selected{% endif %}>
+                                    {{ categoria.nome }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="forma_pagamento_id" class="form-label">Forma de Pagamento <span class="text-danger">*</span></label>
+                            <select class="form-select" id="forma_pagamento_id" name="forma_pagamento_id" required>
+                                <option value="">Selecione...</option>
+                                {% for forma in formas_pagamento %}
+                                <option value="{{ forma.id }}" {% if despesa and despesa.forma_pagamento_id == forma.id %}selected{% endif %}>
+                                    {{ forma.nome }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Status</label>
+                            <div class="form-check form-switch mt-2">
+                                <input type="checkbox" class="form-check-input" id="pago" name="pago" 
+                                       {% if despesa and despesa.pago %}checked{% endif %}>
+                                <label class="form-check-label" for="pago">Despesa Paga</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3" id="data_pagamento_container" style="{% if not despesa or not despesa.pago %}display: none{% endif %}">
+                            <label for="data_pagamento" class="form-label">Data do Pagamento</label>
+                            <input type="date" class="form-control" id="data_pagamento" name="data_pagamento" 
+                                   value="{{ despesa.data_pagamento|default("now"|date('Y-m-d')) }}">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="observacao" class="form-label">Observação</label>
+                        <textarea class="form-control" id="observacao" name="observacao" rows="3">{{ despesa.observacao|default('') }}</textarea>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-save me-2"></i>
+                            {% if despesa %}Atualizar{% else %}Cadastrar{% endif %}
+                        </button>
+                        <a href="/despesas" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('pago').addEventListener('change', function() {
+    const container = document.getElementById('data_pagamento_container');
+    if (this.checked) {
+        container.style.display = 'block';
+    } else {
+        container.style.display = 'none';
+    }
+});
+
+document.querySelectorAll('.money-input').forEach(input => {
+    input.addEventListener('blur', function() {
+        let value = this.value.replace(/\D/g, '');
+        if (value) {
+            value = (parseInt(value) / 100).toFixed(2);
+            this.value = value.replace('.', ',');
+        }
+    });
+});
+</script>
+{% endblock %}
+

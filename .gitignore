@@ -1,0 +1,27 @@
+# Dependências
+/vendor/
+
+# Banco de dados
+/database/database.sqlite
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Arquivos de ambiente
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+
+# Cache
+/cache/
+*.cache
+
+# Sistema
+.DS_Store
+Thumbs.db

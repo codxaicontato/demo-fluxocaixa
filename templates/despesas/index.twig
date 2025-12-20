@@ -1,0 +1,187 @@
+{% extends 'layout/base.twig' %}
+
+{% block title %}Despesas - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <h1><i class="fas fa-arrow-down me-3 text-danger"></i>Despesas</h1>
+        <p class="text-muted">Gerencie as saídas financeiras</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="/despesas/criar" class="btn btn-danger">
+            <i class="fas fa-plus me-2"></i>Nova Despesa
+        </a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="stat-mini stat-mini-danger">
+            <div class="stat-mini-icon"><i class="fas fa-minus-circle"></i></div>
+            <div class="stat-mini-content">
+                <span class="stat-mini-value">R$ {{ total|number_format(2, ',', '.') }}</span>
+                <span class="stat-mini-label">Total do Período</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="stat-mini stat-mini-success">
+            <div class="stat-mini-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-mini-content">
+                <span class="stat-mini-value">R$ {{ total_pago|number_format(2, ',', '.') }}</span>
+                <span class="stat-mini-label">Total Pago</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="stat-mini stat-mini-warning">
+            <div class="stat-mini-icon"><i class="fas fa-clock"></i></div>
+            <div class="stat-mini-content">
+                <span class="stat-mini-value">R$ {{ total_pendente|number_format(2, ',', '.') }}</span>
+                <span class="stat-mini-label">Total Pendente</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4 animate-fade-in">
+    <div class="card-header">
+        <h6 class="card-title mb-0"><i class="fas fa-filter me-2"></i>Filtros</h6>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="/despesas" class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label">Data Início</label>
+                <input type="date" class="form-control" name="data_inicio" value="{{ filtros.data_inicio }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Data Fim</label>
+                <input type="date" class="form-control" name="data_fim" value="{{ filtros.data_fim }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Categoria</label>
+                <select class="form-select" name="categoria_id">
+                    <option value="">Todas</option>
+                    {% for categoria in categorias %}
+                    <option value="{{ categoria.id }}" {% if filtros.categoria_id == categoria.id %}selected{% endif %}>
+                        {{ categoria.nome }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Status</label>
+                <select class="form-select" name="status">
+                    <option value="">Todos</option>
+                    <option value="pago" {% if filtros.status == 'pago' %}selected{% endif %}>Pago</option>
+                    <option value="pendente" {% if filtros.status == 'pendente' %}selected{% endif %}>Pendente</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Buscar</label>
+                <input type="text" class="form-control" name="busca" placeholder="Descrição..." value="{{ filtros.busca }}">
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card animate-fade-in" style="animation-delay: 0.1s">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><strong>{{ despesas|length }}</strong> despesa(s) encontrada(s)</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Descrição</th>
+                        <th>Categoria</th>
+                        <th>Vencimento</th>
+                        <th>Status</th>
+                        <th class="text-end">Valor</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for despesa in despesas %}
+                    <tr class="{% if not despesa.pago %}table-warning-light{% endif %}">
+                        <td>
+                            <span class="text-nowrap">{{ despesa.data|date('d/m/Y') }}</span>
+                        </td>
+                        <td>
+                            <div class="fw-medium">{{ despesa.descricao }}</div>
+                            {% if despesa.observacao %}
+                            <small class="text-muted">{{ despesa.observacao|slice(0, 50) }}{% if despesa.observacao|length > 50 %}...{% endif %}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge" style="background-color: {{ despesa.categoria_cor }}">
+                                {{ despesa.categoria_nome }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if despesa.data_vencimento %}
+                                {% set vencimento = despesa.data_vencimento|date('Y-m-d') %}
+                                {% set hoje = "now"|date('Y-m-d') %}
+                                <span class="{% if not despesa.pago %}{% if vencimento < hoje %}text-danger fw-bold{% elseif vencimento == hoje %}text-warning fw-bold{% endif %}{% endif %}">
+                                    {{ despesa.data_vencimento|date('d/m/Y') }}
+                                    {% if not despesa.pago and vencimento < hoje %}
+                                        <i class="fas fa-exclamation-circle ms-1" title="Vencida!"></i>
+                                    {% endif %}
+                                </span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if despesa.pago %}
+                                <span class="badge bg-success"><i class="fas fa-check me-1"></i>Pago</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>Pendente</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <span class="text-danger fw-bold">
+                                R$ {{ despesa.valor|number_format(2, ',', '.') }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group">
+                                <form method="POST" action="/despesas/{{ despesa.id }}/pagar" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-{% if despesa.pago %}warning{% else %}success{% endif %}" title="{% if despesa.pago %}Marcar como pendente{% else %}Marcar como pago{% endif %}">
+                                        <i class="fas fa-{% if despesa.pago %}undo{% else %}check{% endif %}"></i>
+                                    </button>
+                                </form>
+                                <a href="/despesas/{{ despesa.id }}/editar" class="btn btn-sm btn-outline-primary" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="POST" action="/despesas/{{ despesa.id }}/excluir" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir esta despesa?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
+                            Nenhuma despesa encontrada no período
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
