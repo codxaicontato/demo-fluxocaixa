@@ -1196,3 +1196,45 @@ body {
         padding: 16px;
     }
 }
+
+/* User Welcome Section */
+.user-welcome-section {
+    margin-bottom: 25px;
+}
+
+.welcome-card {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea15, #764ba215);
+    border-radius: 10px;
+    border-left: 4px solid #c9a86c;
+}
+
+.welcome-icon {
+    font-size: 3em;
+    color: #c9a86c;
+    margin-right: 20px;
+}
+
+.welcome-content h3 {
+    margin: 0 0 5px 0;
+    color: #333;
+    font-weight: 600;
+}
+
+.welcome-content p {
+    margin: 0;
+    color: #6c757d;
+}
+
+@media (max-width: 768px) {
+    .welcome-icon {
+        font-size: 2em;
+        margin-right: 15px;
+    }
+    
+    .welcome-content h3 {
+        font-size: 1.2em;
+    }
+}
