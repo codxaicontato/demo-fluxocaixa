@@ -8,6 +8,7 @@ use Slim\Views\Twig;
 use Monolog\Logger;
 use Monolog\Handler\StreamHandler;
 use App\Services\Flash;
+use App\Services\GoogleOAuthService;
 
 return function (Container $container) {
     $settings = require __DIR__ . '/settings.php';
@@ -55,4 +56,6 @@ return function (Container $container) {
 
     $container->set(Flash::class, fn() => new Flash());
     $container->set('flash', fn(ContainerInterface $c) => $c->get(Flash::class));
+
+    $container->set(GoogleOAuthService::class, fn(ContainerInterface $c) => new GoogleOAuthService($c->get(PDO::class)));
 };

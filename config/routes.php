@@ -23,6 +23,10 @@ return function (App $app) {
     $app->post('/login', [AuthController::class, 'login']);
     $app->get('/logout', [AuthController::class, 'logout'])->setName('logout');
     
+    // Google OAuth routes
+    $app->get('/auth/google', [AuthController::class, 'googleLogin'])->setName('auth.google');
+    $app->get('/auth/google/callback', [AuthController::class, 'googleCallback'])->setName('auth.google.callback');
+    
     // Protected routes
     $app->group('', function (RouteCollectorProxy $group) {
         

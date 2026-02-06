@@ -16,6 +16,20 @@
     </div>
 </div>
 
+<div class="user-welcome-section mb-4 animate-fade-in">
+    <div class="welcome-card">
+        <div class="welcome-icon">
+            <i class="fas fa-user-circle" aria-label="Ícone de usuário"></i>
+        </div>
+        <div class="welcome-content">
+            <h3>Bem-vindo(a), {{ session.user.nome }}!</h3>
+            <p class="text-muted">
+                <i class="fas fa-envelope me-2" aria-label="Ícone de email"></i>{{ session.user.email }}
+            </p>
+        </div>
+    </div>
+</div>
+
 <div class="row mb-4">
     <div class="col-md-6 col-lg-3 mb-3">
         <div class="stat-card stat-card-success animate-fade-in">
