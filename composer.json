@@ -15,10 +15,11 @@
         "slim/twig-view": "^3.3",
         "php-di/php-di": "^7.0",
         "monolog/monolog": "^3.4",
-        "vlucas/phpdotenv": "^5.5"
+        "vlucas/phpdotenv": "^5.5",
+        "guzzlehttp/guzzle": "^7.8"
     },
     "scripts": {
-        "start": "php -S localhost:8080 -t public",
+        "start": "php -S 0.0.0.0:8080 -t public",
         "migrate": "php database/migrate.php",
         "seed": "php database/seed.php"
     },

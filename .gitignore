@@ -25,3 +25,18 @@
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Arquivos de rastreabilidade/relatório (não commitar)
+INSTRUCOES_VM.md
+LEIAME_*.txt
+CHECKLIST_*
+EXECUCAO_*
+RESUMO_*
+REVISAO_*
+RASTREABILIDADE_*
+RELATORIO_*
+SUMARIO_*
+STATUS_*
+VALIDACAO_*
+PROGRESSO_*
+IMPLEMENTACAO_*

@@ -41,7 +41,8 @@ class DashboardController
             'evolucao_mensal' => $evolucaoMensal,
             'despesas_por_categoria' => $despesasPorCategoria,
             'receitas_por_forma_pagamento' => $receitasPorFormaPagamento,
-            'mes_atual' => $mesAtual
+            'mes_atual' => $mesAtual,
+            'mensagem_boas_vindas' => $this->getMensagemBoasVindas()
         ]);
     }
 
@@ -177,6 +178,21 @@ class DashboardController
         ");
         $stmt->execute([$mes]);
         return $stmt->fetchAll();
+    }
+
+    private function getMensagemBoasVindas(): string
+    {
+        $mensagens = [
+            'Bem-vindo(a), %s!',
+            'Olá, %s! Tenha um excelente dia!',
+            'É bom ter você aqui, %s!',
+            '%s, pronto(a) para gerenciar suas finanças?',
+            'Seja bem-vindo(a), %s! Vamos começar!',
+            'Olá, %s! Que tal conferir seu fluxo de caixa hoje?',
+            'Ótimo ter você de volta, %s!'
+        ];
+        
+        return $mensagens[array_rand($mensagens)];
     }
 }
 
